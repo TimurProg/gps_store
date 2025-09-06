@@ -1,0 +1,92 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    h1 {
+        color: #003366;
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+    ul {
+        list-style: none;
+        padding: 0;
+        margin-bottom: 25px;
+    }
+
+    li {
+        background-color: #f4f8fb;
+        border-left: 5px solid #00cc66;
+        padding: 15px;
+        margin-bottom: 12px;
+        border-radius: 8px;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    li form {
+        display: inline;
+        margin-left: 15px;
+    }
+
+    li button {
+        background-color: #cc0000;
+        color: white;
+        border: none;
+        padding: 8px 14px;
+        border-radius: 6px;
+        font-size: 14px;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    li button:hover {
+        background-color: #990000;
+    }
+
+    p {
+        font-size: 18px;
+        font-weight: bold;
+        color: #003366;
+        margin-top: 20px;
+    }
+
+    a {
+        display: inline-block;
+        margin-top: 20px;
+        color: #00cc66;
+        text-decoration: none;
+        font-weight: bold;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+</style>
+
+<h1>Корзина</h1>
+
+{% if items %}
+    <ul>
+        {% for item in items %}
+            <li>
+                <span>
+                    {{ item.tracker.name }} — {{ item.tracker.price }} ₸ × {{ item.quantity }}
+                </span>
+                <form method="post" action="{% url 'remove_from_cart' item.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Удалить</button>
+                </form>
+            </li>
+        {% endfor %}
+    </ul>
+    <p>Общая сумма: {{ total_price }} ₸</p>
+{% else %}
+    <p>Корзина пуста.</p>
+{% endif %}
+
+<a href="{% url 'tracker_list' %}">← Назад к товарам</a>
+{% endblock %}

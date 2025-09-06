@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<style>
+    h2 {
+        color: #003366;
+        margin-bottom: 10px;
+    }
+
+    img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        margin-bottom: 20px;
+    }
+
+    p {
+        font-size: 16px;
+        line-height: 1.6;
+    }
+
+    b {
+        color: #003366;
+    }
+
+    form {
+        margin-top: 15px;
+        margin-bottom: 20px;
+    }
+
+    button {
+        background-color: #00cc66;
+        color: white;
+        border: none;
+        padding: 10px 20px;
+        border-radius: 8px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: background-color 0.3s;
+    }
+
+    button:hover {
+        background-color: #00994d;
+    }
+
+    a {
+        color: #00cc66;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+    a:hover {
+        text-decoration: underline;
+    }
+
+    hr {
+        border: none;
+        height: 2px;
+        background-color: #00cc66;
+        margin: 30px 0;
+    }
+
+    h3 {
+        color: #003366;
+        margin-bottom: 10px;
+    }
+
+    ul {
+        list-style: none;
+        padding-left: 0;
+    }
+
+    li {
+        background-color: #f9f9f9;
+        border-left: 4px solid #00cc66;
+        padding: 12px 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.05);
+    }
+
+    li small {
+        color: #666;
+    }
+
+    li form {
+        display: inline;
+        margin-left: 15px;
+    }
+
+    li button {
+        background-color: #cc0000;
+        padding: 5px 10px;
+        font-size: 12px;
+        border-radius: 6px;
+    }
+
+    li button:hover {
+        background-color: #990000;
+    }
+
+    /* Стили для формы отзыва */
+    form p {
+        margin-bottom: 10px;
+    }
+
+    textarea {
+        width: 100%;
+        padding: 10px;
+        font-size: 14px;
+        border-radius: 6px;
+        border: 1px solid #ccc;
+        resize: vertical;
+    }
+</style>
+
+<h2>{{ tracker.name }}</h2>
+<img src="{{ tracker.image.url }}" alt="{{ tracker.name }}">
+
+<p>{{ tracker.description }}</p>
+<p><b>Цена:</b> {{ tracker.price }} тг</p>
+
+<form method="post" action="{% url 'add_to_cart' tracker.pk %}">
+    {% csrf_token %}
+    <button type="submit">Добавить в корзину</button>
+</form>
+
+<a href="{% url 'cart' %}">Перейти в корзину</a>
+
+<hr>
+<h3>Отзывы:</h3>
+
+{% if user.is_authenticated %}
+    <form method="post">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <button type="submit">Оставить отзыв</button>
+    </form>
+{% else %}
+    <p><a href="{% url 'login' %}">Войдите</a>, чтобы оставить отзыв.</p>
+{% endif %}
+
+<ul>
+    {% for review in reviews %}
+        <li>
+            <b>{{ review.user.email }}</b>: {{ review.text }} <br>
+            <small>{{ review.created|date:"d.m.Y H:i" }}</small>
+            {% if review.user == user %}
+                <form method="post" action="{% url 'delete_review' review.pk %}">
+                    {% csrf_token %}
+                    <button type="submit">Удалить</button>
+                </form>
+            {% endif %}
+        </li>
+    {% empty %}
+        <li>Отзывов пока нет.</li>
+    {% endfor %}
+</ul>
+{% endblock %}
